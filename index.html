@@ -96,7 +96,8 @@ aside > *{flex:none}
 .celda.sel{box-shadow:0 0 0 3px var(--blanco),0 0 0 7px var(--asfalto);z-index:1}
 .toque{position:absolute;inset:0;border-radius:inherit}
 .texto{position:relative;pointer-events:none;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border-radius:inherit}
-.texto .h{display:block;font:700 13px/1.1 var(--redonda);opacity:.8}
+.texto .h{display:block;font:700 13px/1.1 var(--redonda);opacity:.8;white-space:nowrap}
+.semana .texto .h.ex{font-size:12px;opacity:1}
 .texto .r{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fila-nombre{display:flex;align-items:center;gap:6px;min-width:0;height:30px}
 .fila-nombre b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -164,6 +165,11 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .alumnos .tarjeta{border:2px solid var(--asfalto)}
 .alumnos .tarjeta .principal{font-weight:800;font-size:17px}
 .lugares .tarjeta{background:var(--c);color:var(--t);border-color:#00000055}
+.examenes .cab-sec{background:var(--ex);color:var(--ex-t);border-bottom-color:#00000040}
+.examenes .cuantos{color:inherit;margin-left:auto}
+.color-titulo{width:40px;height:34px;margin:-2px -10px -2px 0;border-radius:8px;background:#fff;color:var(--asfalto);display:grid;place-items:center}
+.color-titulo svg{width:16px;height:16px}
+.tarjeta.fija .principal{font-style:italic}
 .tarjeta.puesta{background:var(--asfalto);color:#fff;border-color:var(--asfalto)}
 .lugares .tarjeta.puesta{background:var(--c);color:var(--t);border:3px solid var(--asfalto)}
 .tarjeta.puesta .principal::before{content:"✓";font-weight:900}
@@ -235,7 +241,7 @@ hr{border:0;border-top:1px solid var(--linea)}
 <dialog id="elemento" aria-labelledby="elementoTitulo">
   <div class="caja">
     <h2 id="elementoTitulo"></h2>
-    <label>Nombre<input type="text" id="elementoNombre" autocapitalize="words" autocomplete="off" enterkeyhint="done"></label>
+    <label id="zonaNombre">Nombre<input type="text" id="elementoNombre" autocapitalize="words" autocomplete="off" enterkeyhint="done"></label>
     <div id="zonaColor" class="caja" style="padding:0">
       <h3>Color</h3>
       <div class="colores" id="colores"></div>
@@ -289,10 +295,12 @@ const HORAS_INICIALES = { m:["08:00","09:00","10:00","11:00","12:00","13:00"], t
 const TURNOS = [["m","Mañana"],["t","Tarde"]];
 const COLORES = ["#8ab4f8","#fdd663","#f28b82","#81c995","#d7aefb","#fcad70","#78d9ec","#ff8bcb","#1a5fb4","#1e7b46","#b3261e","#6b3fa0"];
 const SIN_LUGAR = "#cfd8d7";
+const COLOR_EXAMEN = "#6b3fa0";
 const LISTAS = [
   { tipo:"alumnos",   campo:"alumno",   titulo:"Alumnos",            boton:"Añadir alumno",            nuevo:"Nuevo alumno",            uno:"Alumno" },
   { tipo:"lugares",   campo:"lugar",    titulo:"Lugar de práctica",  boton:"Añadir lugar de práctica", nuevo:"Nuevo lugar de práctica", uno:"Lugar de práctica" },
-  { tipo:"recogidas", campo:"recogida", titulo:"Punto de recogida",  boton:"Añadir punto de recogida", nuevo:"Nuevo punto de recogida", uno:"Punto de recogida" }
+  { tipo:"recogidas", campo:"recogida", titulo:"Punto de recogida",  boton:"Añadir punto de recogida", nuevo:"Nuevo punto de recogida", uno:"Punto de recogida" },
+  { tipo:"examenes",  campo:"sitio",    titulo:"Examen",             boton:"Añadir lugar de examen",   nuevo:"Nuevo lugar de examen",   uno:"Lugar de examen" }
 ];
 
 const $ = s => document.querySelector(s);
@@ -324,14 +332,15 @@ function letra(hex){
 }
 
 /* ---------- Datos ---------- */
-const vacio = () => ({ version:2, horas:structuredClone(HORAS_INICIALES), alumnos:[], lugares:[], recogidas:[], clases:{}, ultimaCopia:null });
-const conContenido = e => !!(e && (e.alumno || e.lugar || e.recogida || e.notas));
+const vacio = () => ({ version:2, horas:structuredClone(HORAS_INICIALES), alumnos:[], lugares:[], recogidas:[], examenes:[], colorExamen:COLOR_EXAMEN, clases:{}, ultimaCopia:null });
+const conContenido = e => !!(e && (e.alumno || e.lugar || e.recogida || e.notas || e.examen));
 
 function limpiar(bruto){
   if (bruto?.version !== 2 || typeof bruto.clases !== "object" || !bruto.clases) throw new Error("formato");
   const d = vacio(), esHora = v => /^\d{2}:\d{2}$/.test(v);
   d.ultimaCopia = typeof bruto.ultimaCopia === "string" ? bruto.ultimaCopia : null;
   for (const [t] of TURNOS) d.horas[t] = HORAS_INICIALES[t].map((def,i) => esHora(bruto.horas?.[t]?.[i]) ? bruto.horas[t][i] : def);
+  if (/^#[0-9a-f]{6}$/i.test(bruto.colorExamen)) d.colorExamen = bruto.colorExamen;
   for (const {tipo} of LISTAS)
     for (const x of bruto[tipo] || []){
       if (typeof x?.id !== "string" || typeof x.nombre !== "string") continue;
@@ -345,6 +354,8 @@ function limpiar(bruto){
       if (!/^(m[0-5]|t[0-3])$/.test(id) || !c) continue;
       const e = { hora: esHora(c.hora) ? c.hora : d.horas[id[0]][+id[1]], ok:!!c.ok, notas: typeof c.notas === "string" ? c.notas : "" };
       for (const {tipo,campo} of LISTAS) e[campo] = d[tipo].some(x => x.id === c[campo]) ? c[campo] : null;
+      e.examen = !!c.examen;
+      if (e.examen){ e.lugar = null; e.ok = false; } else e.sitio = null;
       (d.clases[fecha] ??= {})[id] = e;
     }
   }
@@ -402,7 +413,7 @@ const huecos = t => D().horas[t].map((_,i) => t+i);
 const buscar = (tipo,id) => D()[tipo].find(x => x.id === id);
 const nombreDe = (tipo,id) => buscar(tipo,id)?.nombre || "";
 const total = d => Object.values(d.clases).reduce((s,h) => s + Object.values(h).filter(conContenido).length, 0);
-const colorDe = e => buscar("lugares", e?.lugar)?.color || SIN_LUGAR;
+const colorDe = e => e?.examen ? D().colorExamen : buscar("lugares", e?.lugar)?.color || SIN_LUGAR;
 const persistir = () => escribir(BORRADOR, borrador);
 
 const guardarActual = () => borrador ? persistir() : escribir(CLAVE, datos);
@@ -410,13 +421,13 @@ const guardarActual = () => borrador ? persistir() : escribir(CLAVE, datos);
 /* Cambia un hueco. Si cambia la clase, se quita el OK del alumno. */
 function cambiar({f,id}, hacer){
   const todo = D();
-  const e = clase(f,id) ? {...clase(f,id)} : { hora:horaBase(id), alumno:null, lugar:null, recogida:null, ok:false, notas:"" };
+  const e = clase(f,id) ? {...clase(f,id)} : { hora:horaBase(id), alumno:null, lugar:null, recogida:null, ok:false, notas:"", examen:false, sitio:null };
   const antes = JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida]), teniaOk = e.ok;
   hacer(e);
-  if (teniaOk && JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida]) !== antes){
+  if (teniaOk && !e.examen && JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida]) !== antes){
     e.ok = false; brindis("La clase ha cambiado: falta que el alumno dé el OK otra vez");
   }
-  if (!e.alumno) e.ok = false;
+  if (!e.alumno || e.examen) e.ok = false;
   if (!conContenido(e) && e.hora === horaBase(id)){
     delete todo.clases[f]?.[id];
     if (todo.clases[f] && !Object.keys(todo.clases[f]).length) delete todo.clases[f];
@@ -453,7 +464,7 @@ function pintarBarra(){
   const partes = [];
   if (vista === "mes"){
     const claves = [["Mañana","var(--manana)"], ["Tarde","var(--tarde)"],
-      ...D().lugares.filter(l => !l.quitado).map(l => [l.nombre, l.color])];
+      ...D().lugares.filter(l => !l.quitado).map(l => [l.nombre, l.color]), ["Examen", D().colorExamen]];
     partes.push(...claves.map(([n,c]) => el("span",{class:"clave"}, el("i",{style:`--c:${c}`}), n)));
     partes.push(el("span",{style:"margin-left:auto"}));
   } else partes.push(el("span",{class:"texto-barra"}, sel ? "Elige en las listas" : "Toca un hueco"));
@@ -477,13 +488,13 @@ function pintarMes(){
   for (let d = lunes(primero); d <= sumar(lunes(fin),6); d = sumar(d,1)){
     const dia = d, k = clave(dia);
     const lista = Object.values(D().clases[k] || {}).filter(conContenido);
-    const pendientes = lista.filter(e => e.alumno && !e.ok).length;
+    const pendientes = lista.filter(e => e.alumno && !e.ok && !e.examen).length;
     const fuera = dia.getMonth() !== fecha.getMonth();
     const mitades = TURNOS.map(([t]) => el("span",{class:"mitad " + t}, ...huecos(t).map(id => {
       const e = clase(k,id);
       if (!conContenido(e)) return el("span",{class:"nom"});
       const color = colorDe(e);
-      const nombre = nombreDe("alumnos",e.alumno) || nombreDe("lugares",e.lugar) || nombreDe("recogidas",e.recogida) || e.notas;
+      const nombre = nombreDe("alumnos",e.alumno) || nombreDe("lugares",e.lugar) || nombreDe("recogidas",e.recogida) || (e.examen ? "Examen" : e.notas);
       return el("span",{class:"nom on", style:`--c:${color};--t:${letra(color)}`}, nombre);
     })));
     const cls = ["dia", fuera && "fuera", esHoy(dia) && "hoy"].filter(Boolean).join(" ");
@@ -514,29 +525,34 @@ function celda(dia, id, grande){
   const alumno = lleno ? nombreDe("alumnos", e.alumno) : "";
   const lugar = lleno ? nombreDe("lugares", e.lugar) : "";
   const recogida = lleno ? nombreDe("recogidas", e.recogida) : "";
+  const examen = lleno && !!e.examen;
+  const sitio = examen ? nombreDe("examenes", e.sitio) : "";
   const tocar = () => {
     if (!borrador) return brindis("Para cambiar algo, pulsa «Editar»");
     sel = elegido ? null : {f,id};
     pintarBarra(); pintarCalendario(); pintarLeyenda(); $("#leyenda").scrollTop = 0;
   };
-  const fila = titulo => el("span",{class:"fila-nombre"}, el("b",{}, titulo), e.alumno ? botonTick(f,id,e) : null);
+  const fila = titulo => el("span",{class:"fila-nombre"}, el("b",{}, titulo), e.alumno && !e.examen ? botonTick(f,id,e) : null);
   let texto;
   if (grande){
     texto = [el("span",{class:"h"}, hora), lleno
-      ? el("div",{style:"min-width:0"}, fila(alumno || "Sin alumno"),
+      ? el("div",{style:"min-width:0"}, fila(alumno || (examen ? "Examen" : "Sin alumno")),
+          examen && (alumno || sitio) ? el("span",{class:"r"}, sitio ? "Examen: " + sitio : "Examen") : null,
           lugar ? el("span",{class:"r"}, "Práctica: " + lugar) : null,
           recogida ? el("span",{class:"r"}, "Recogida: " + recogida) : null,
           e.notas ? el("span",{class:"r"}, e.notas) : null)
       : el("span",{class:"ayuda"}, "Libre")];
   } else {
-    texto = [el("span",{class:"h"}, hora), lleno ? fila(alumno || lugar || recogida || e.notas) : null,
-      lleno && (recogida || lugar) ? el("span",{class:"r"}, recogida || lugar) : null];
+    const debajo = examen ? sitio : recogida || lugar;
+    texto = [el("span",{class:"h" + (examen ? " ex" : "")}, examen ? hora + " Examen" : hora),
+      lleno ? fila(alumno || (examen ? sitio || "Examen" : lugar || recogida || e.notas)) : null,
+      lleno && debajo ? el("span",{class:"r"}, debajo) : null];
   }
   const quitable = !!borrador && elegido && lleno;
   const caja = el("div",{class:["celda", lleno ? "on" : "libre", elegido && "sel", quitable && "con-quitar"].filter(Boolean).join(" "),
       style: lleno ? `--c:${color};--t:${letra(color)}` : null},
     el("button",{class:"toque", click:tocar, "aria-pressed":borrador ? String(!!elegido) : null,
-      "aria-label":`${diaSemana(dia)} ${dia.getDate()}, ${hora}, ${lleno ? [alumno,lugar,recogida].filter(Boolean).join(", ") : "libre"}`}),
+      "aria-label":`${diaSemana(dia)} ${dia.getDate()}, ${hora}, ${lleno ? [examen && "examen",alumno,lugar,sitio,recogida].filter(Boolean).join(", ") : "libre"}`}),
     el("div",{class:"texto"}, ...texto));
   if (quitable) caja.append(conIcono("papelera", {class:"quitar-bloque", "aria-label":"Quitar esta clase", click:() => quitarClase({f,id})}, grande ? "Quitar" : null));
   return caja;
@@ -589,8 +605,15 @@ function pintarLeyenda(){
           : el("span",{class:"principal"}, x.nombre),
         editando ? conIcono("lapiz", {class:"icono", "aria-label":`Cambiar o eliminar ${x.nombre}`, click:() => abrirElemento(lista, x)}) : null);
     });
-    listas.append(el("section",{class:`seccion ${tipo}`},
-      el("h3",{class:"cab-sec"}, el("span",{}, lista.titulo), el("span",{class:"cuantos"}, String(items.length))),
+    const deExamen = tipo === "examenes";
+    if (deExamen && editando){
+      const puesta = !!sel && !!e?.examen && !e.sitio;
+      tarjetas.unshift(el("div",{class:"tarjeta fija" + (puesta ? " puesta" : "")},
+        el("button",{class:"principal", "aria-pressed":String(puesta), click:elegirSinLugar}, "Sin lugar todavía")));
+    }
+    listas.append(el("section",{class:`seccion ${tipo}`, style: deExamen ? `--ex:${D().colorExamen};--ex-t:${letra(D().colorExamen)}` : null},
+      el("h3",{class:"cab-sec"}, el("span",{}, lista.titulo), el("span",{class:"cuantos"}, String(items.length)),
+        deExamen && editando ? conIcono("lapiz", {class:"color-titulo", "aria-label":"Cambiar el color de los exámenes", click:abrirColorExamen}) : null),
       el("div",{class:"lista", "data-tipo":tipo}, ...(tarjetas.length ? tarjetas
         : [el("p",{class:"ayuda"}, editando ? "Todavía no hay ninguno." : "Pulsa «Editar» para añadir.")])),
       editando ? el("button",{class:"anadir", click:() => abrirElemento(lista, null)}, "+ " + lista.boton) : null));
@@ -616,10 +639,11 @@ function fichaHueco(e){
   hora.addEventListener("change", () => { if (hora.value){ cambiar(sel, c => c.hora = hora.value); pintarCalendario(); } });
   const nota = el("input",{type:"text", value:e?.notas || "", autocomplete:"off", placeholder:"Nota", "aria-label":"Nota"});
   nota.addEventListener("input", () => { cambiar(sel, c => c.notas = nota.value); quitar.disabled = !conContenido(clase(sel.f,sel.id)); pintarCalendario(); });
-  const datos = [["alumnos","alumno","Alumno"], ["lugares","lugar","Práctica"], ["recogidas","recogida","Recogida"]].map(([tipo,campo,rotulo]) => {
-    const valor = nombreDe(tipo, e?.[campo]);
+  const filas = [["alumnos","alumno","Alumno"], e?.examen ? ["examenes","sitio","Examen"] : ["lugares","lugar","Práctica"], ["recogidas","recogida","Recogida"]];
+  const datos = filas.map(([tipo,campo,rotulo]) => {
+    const valor = nombreDe(tipo, e?.[campo]) || (tipo === "examenes" ? "Sin lugar todavía" : "");
     return el("button",{class:"dato" + (valor ? "" : " falta"), click:() => irA(tipo)},
-      el("span",{}, rotulo), el("b",{}, valor || "Sin elegir"));
+      el("span",{}, rotulo), el("b",{}, valor || (tipo === "recogidas" && e?.examen ? "Opcional" : "Sin elegir")));
   });
   return el("section",{class:"hueco-elegido"},
     el("div",{class:"arriba"}, el("h2",{}, `${may(diaSemana(d).slice(0,3))} ${d.getDate()}, ${sel.id[0] === "m" ? "mañana" : "tarde"} ${n}`), hora),
@@ -631,7 +655,18 @@ function fichaHueco(e){
 function elegir({tipo,campo}, x){
   if (!sel) return brindis("Primero toca un hueco del calendario");
   const quitar = clase(sel.f,sel.id)?.[campo] === x.id;
-  cambiar(sel, c => c[campo] = quitar ? null : x.id);
+  cambiar(sel, c => {
+    c[campo] = quitar ? null : x.id;
+    if (tipo === "examenes"){ c.examen = !quitar; if (!quitar) c.lugar = null; }
+    if (tipo === "lugares" && !quitar){ c.examen = false; c.sitio = null; }
+  });
+  pintarCalendario(); pintarLeyenda();
+}
+/* Examen del que aún no se sabe el sitio */
+function elegirSinLugar(){
+  if (!sel) return brindis("Primero toca un hueco del calendario");
+  const e = clase(sel.f,sel.id), quitar = !!e?.examen && !e.sitio;
+  cambiar(sel, c => { c.examen = !quitar; c.sitio = null; if (!quitar) c.lugar = null; });
   pintarCalendario(); pintarLeyenda();
 }
 async function quitarClase({f,id}){
@@ -640,7 +675,7 @@ async function quitarClase({f,id}){
   const quien = nombreDe("alumnos", e.alumno);
   const d = new Date(f + "T12:00");
   if (!await preguntar(`¿Quitar la clase${quien ? " de " + quien : ""} del ${diaSemana(d)} ${d.getDate()} a las ${e.hora}?`, "Quitar", {peligro:true})) return;
-  cambiar({f,id}, c => Object.assign(c, {alumno:null, lugar:null, recogida:null, ok:false, notas:"", hora:horaBase(id)}));
+  cambiar({f,id}, c => Object.assign(c, {alumno:null, lugar:null, recogida:null, ok:false, notas:"", examen:false, sitio:null, hora:horaBase(id)}));
   pintarBarra(); pintarCalendario(); pintarLeyenda();
 }
 
@@ -663,7 +698,7 @@ async function borrarTodo(){
   const n = fechas.reduce((s,k) => s + Object.values(borrador.clases[k]).filter(conContenido).length, 0);
   const titular = "Borrar " + que;
   if (!await preguntar(`Se borrará ${cual}: ${nClases(n)}. ¿Quieres seguir?`, "Sí, seguir", {titulo:titular, peligro:true})) return;
-  if (!await preguntar(`Segunda confirmación. Vas a borrar ${nClases(n)} de ${cual}. Tus alumnos, lugares y puntos de recogida se conservan.`,
+  if (!await preguntar(`Segunda confirmación. Vas a borrar ${nClases(n)} de ${cual}. Tus alumnos, lugares, puntos de recogida y sitios de examen se conservan.`,
       `Borrar ${nClases(n)}`, {titulo:"¿Seguro del todo?", peligro:true, invertido:true})) return;
   for (const k of fechas) delete borrador.clases[k];
   sel = null; persistir(); pintar();
@@ -679,8 +714,19 @@ function marcarColor(c){
 }
 $("#colores").append(...COLORES.map((c,i) => el("button",{style:`background:${c}`, "data-color":c, "aria-label":`Color ${i+1}`, click:() => marcarColor(c)})));
 colorLibre.addEventListener("input", () => marcarColor(colorLibre.value));
+function abrirColorExamen(){
+  editado = null;
+  $("#elementoTitulo").textContent = "Color de los exámenes";
+  $("#elementoSi").textContent = "Aceptar";
+  $("#zonaNombre").hidden = $("#eliminarElemento").hidden = true;
+  $("#zonaColor").hidden = false;
+  marcarColor(D().colorExamen);
+  elemento.showModal();
+  document.activeElement?.blur();
+}
 function abrirElemento(lista, x){
   editado = {lista, x};
+  $("#zonaNombre").hidden = false;
   $("#elementoTitulo").textContent = x ? lista.uno : lista.nuevo;
   $("#elementoSi").textContent = x ? "Aceptar" : "Añadir";
   $("#zonaColor").hidden = lista.tipo !== "lugares";
@@ -692,6 +738,11 @@ function abrirElemento(lista, x){
   campoNombre.focus();
 }
 function aceptarElemento(){
+  if (!editado){
+    borrador.colorExamen = colorElegido;
+    persistir(); elemento.close(); pintarBarra(); pintarCalendario(); pintarLeyenda();
+    return;
+  }
   const {lista,x} = editado, nombre = campoNombre.value.trim();
   if (!nombre) return brindis("Escribe un nombre");
   const igual = borrador[lista.tipo].find(y => y !== x && y.nombre.toLowerCase() === nombre.toLowerCase());

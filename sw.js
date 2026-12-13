@@ -1,5 +1,5 @@
 // Guarda la aplicación en el iPad para que abra sin internet.
-const CACHE = "agenda-autoescuela-5";
+const CACHE = "agenda-autoescuela-6";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icono.png"];
 
 self.addEventListener("install", e => {
