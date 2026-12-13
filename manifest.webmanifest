@@ -1,0 +1,10 @@
+{
+  "name": "Agenda Autoescuela",
+  "short_name": "Agenda",
+  "lang": "es",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e9edec",
+  "theme_color": "#1f262b",
+  "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png" }]
+}
