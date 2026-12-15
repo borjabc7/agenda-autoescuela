@@ -107,7 +107,7 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 8px}
 .cab{background:var(--blanco);border-radius:12px;text-align:center;min-height:50px;font-weight:700;font-size:18px;border:1.5px solid #00000026}
 .cab.hoy{background:var(--ambar)}
 .columna{display:flex;flex-direction:column;gap:14px;min-width:0}
-.semana .celda{height:118px}          /* todas iguales, para que las filas cuadren */
+.semana .celda{height:136px}          /* todas iguales, para que las filas cuadren */
 .semana .texto{padding:6px 12px;gap:0;justify-content:flex-start}
 .semana .texto .r{font-size:13.5px;line-height:17px}
 .semana .texto .h{line-height:18px}
@@ -129,7 +129,7 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 8px}
 .tipo button{min-height:46px;padding:0 22px;border-radius:9px;font-weight:700;text-align:center}
 .tipo button[aria-pressed="true"]{background:#fff;color:var(--asfalto)}
 .f-cab .btn{background:#fff;color:var(--verde)}
-.f-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:18px 20px}
+.f-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:18px;padding:18px 20px}
 .seccion{display:flex;flex-direction:column;min-height:0;background:var(--blanco);border:1px solid #c3cdcb;border-radius:14px;overflow:hidden}
 .cab-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 14px;background:#e9eeed;border-bottom:1px solid #c3cdcb;color:#3f4f55;font-weight:700;font-size:16px}
 .seccion.ex .cab-sec{background:var(--ex);color:var(--ex-t)}
@@ -142,9 +142,9 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 8px}
 .alumnos .tarjeta .principal{font-weight:800;font-size:18px}
 .ordenable .principal{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tarjeta.arrastrando{box-shadow:0 8px 20px #0006;transform:scale(1.04);outline:3px solid var(--ambar)}
-.lugares .tarjeta{background:var(--c);color:var(--t);border-color:#00000055}
+.lugares .tarjeta,.permisos .tarjeta{background:var(--c);color:var(--t);border-color:#00000055}
 .tarjeta.puesta{background:var(--asfalto);color:#fff;border-color:var(--asfalto)}
-.lugares .tarjeta.puesta{background:var(--c);color:var(--t);border:4px solid var(--asfalto)}
+.lugares .tarjeta.puesta,.permisos .tarjeta.puesta{background:var(--c);color:var(--t);border:4px solid var(--asfalto)}
 .tarjeta.puesta .principal::before{content:"✓";font-weight:900}
 .icono{flex:none;width:52px;display:grid;place-items:center;background:#fff;color:var(--gris);border-left:1.5px solid #00000022}
 .icono svg,.color-titulo svg{width:18px;height:18px}
@@ -154,8 +154,13 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 8px}
 .f-pie input{flex:1}
 .f-pie .btn{border:2px solid var(--rojo);color:var(--rojo);background:var(--blanco)}
 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:699px){ .f-cuerpo{display:flex;flex-direction:column;overflow:auto} .f-cuerpo .seccion{flex:none} .f-cuerpo .lista{flex:none;max-height:300px} }
+@media (max-width:699px){ .f-cuerpo,.f-cuerpo[data-n]{display:flex;flex-direction:column;overflow:auto} .f-cuerpo .seccion{flex:none} .f-cuerpo .lista{flex:none;max-height:300px} }
 .ayuda{font-size:15px;color:var(--gris)}
+.fila-nombre b.varios{white-space:normal;font-size:16px;line-height:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.jornada .fila-nombre b.varios{font-size:18px;line-height:22px;-webkit-line-clamp:4}
+body.otros header{background:#24476f}
+body.otros.editando header{background:var(--verde)}
+@media (max-width:999px){ .f-cuerpo[data-n="4"],.f-cuerpo[data-n="5"]{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;grid-auto-rows:minmax(360px,auto)} }
 
 /* VENTANAS (arriba, para que el teclado no las tape) */
 dialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100% - 24px));margin:calc(env(safe-area-inset-top) + 24px) auto auto;
@@ -194,6 +199,10 @@ hr{border:0;border-top:1px solid var(--linea)}
     <button class="flecha" id="antes" aria-label="Anterior">‹</button>
     <button id="hoy">Hoy</button>
     <button class="flecha" id="despues" aria-label="Siguiente">›</button>
+  </div>
+  <div class="grupo" id="pestanas">
+    <button data-pestana="agenda">Agenda</button>
+    <button data-pestana="otros">Otros permisos</button>
   </div>
   <div class="grupo" id="vistas">
     <button data-vista="mes">Mes</button>
@@ -241,6 +250,7 @@ hr{border:0;border-top:1px solid var(--linea)}
 <dialog id="ajustes" aria-labelledby="ajustesTitulo">
   <div class="caja">
     <h2 id="ajustesTitulo">Ajustes</h2>
+    <p class="nota" id="ajustesDe"></p>
     <h3>Horas habituales de la mañana</h3>
     <div class="horas" id="horasM"></div>
     <h3>Horas habituales de la tarde</h3>
@@ -271,12 +281,15 @@ const TURNOS = [["m","Mañana"],["t","Tarde"]];
 const COLORES = ["#8ab4f8","#fdd663","#f28b82","#81c995","#d7aefb","#fcad70","#78d9ec","#ff8bcb","#1a5fb4","#1e7b46","#b3261e","#6b3fa0"];
 const SIN_LUGAR = "#cfd8d7";
 const COLOR_EXAMEN = "#6b3fa0";
+const TIPOS_EXAMEN = [["teorico","Teórico"],["destreza","Destreza"],["circulacion","Circulación"]];
 const LISTAS = [
   { tipo:"alumnos",   campo:"alumno",   titulo:"Alumnos",            boton:"Añadir alumno",            nuevo:"Nuevo alumno",            uno:"Alumno" },
   { tipo:"lugares",   campo:"lugar",    titulo:"Lugar de práctica",  boton:"Añadir lugar de práctica", nuevo:"Nuevo lugar de práctica", uno:"Lugar de práctica" },
   { tipo:"recogidas", campo:"recogida", titulo:"Punto de recogida",  boton:"Añadir punto de recogida", nuevo:"Nuevo punto de recogida", uno:"Punto de recogida" },
+  { tipo:"permisos",  campo:"permiso",  titulo:"Permiso",            boton:"Añadir permiso",           nuevo:"Nuevo permiso",           uno:"Permiso" },
   { tipo:"salidas",   campo:"salida",   titulo:"Salida del examen",  boton:"Añadir salida",            nuevo:"Nueva salida del examen", uno:"Salida del examen" },
-  { tipo:"examenes",  campo:"sitio",    titulo:"Zona del examen",    boton:"Añadir zona de examen",    nuevo:"Nueva zona de examen",    uno:"Zona del examen" }
+  { tipo:"examenes",  campo:"sitio",    titulo:"Zona del examen",    boton:"Añadir zona de examen",    nuevo:"Nueva zona de examen",    uno:"Zona del examen" },
+  { tipo:"llegadas",  campo:"llegada",  titulo:"Llegada del examen", boton:"Añadir llegada",           nuevo:"Nueva llegada del examen", uno:"Llegada del examen" }
 ];
 
 const $ = s => document.querySelector(s);
@@ -309,23 +322,24 @@ function letra(hex){
 }
 
 /* ---------- Datos ---------- */
-const vacio = () => ({ version:2, horas:structuredClone(HORAS_INICIALES), alumnos:[], lugares:[], recogidas:[], salidas:[], examenes:[], colorExamen:COLOR_EXAMEN, dias:{}, clases:{}, ultimaCopia:null });
-const conContenido = e => !!(e && (e.alumno || e.lugar || e.recogida || e.notas || e.examen));
+/* La agenda tiene dos calendarios iguales: el de siempre y «Otros permisos» (dentro de .otros) */
+const seccion = () => ({ horas:structuredClone(HORAS_INICIALES), alumnos:[], lugares:[], recogidas:[], permisos:[], salidas:[], examenes:[], llegadas:[], colorExamen:COLOR_EXAMEN, dias:{}, clases:{} });
+const vacio = () => ({ version:2, ...seccion(), otros:seccion(), ultimaCopia:null });
+const conContenido = e => !!(e && (e.alumno || e.lugar || e.recogida || e.permiso || e.notas || e.examen));
+const alumnosDe = e => e ? [e.alumno, ...(e.mas || [])].filter(Boolean) : [];
 
-function limpiar(bruto){
-  if (bruto?.version !== 2 || typeof bruto.clases !== "object" || !bruto.clases) throw new Error("formato");
-  const d = vacio(), esHora = v => /^\d{2}:\d{2}$/.test(v);
-  d.ultimaCopia = typeof bruto.ultimaCopia === "string" ? bruto.ultimaCopia : null;
+function limpiarSeccion(bruto){
+  const d = seccion(), esHora = v => /^\d{2}:\d{2}$/.test(v);
   for (const [t] of TURNOS) d.horas[t] = HORAS_INICIALES[t].map((def,i) => esHora(bruto.horas?.[t]?.[i]) ? bruto.horas[t][i] : def);
   if (/^#[0-9a-f]{6}$/i.test(bruto.colorExamen)) d.colorExamen = bruto.colorExamen;
   for (const {tipo} of LISTAS)
-    for (const x of bruto[tipo] || []){
+    for (const x of Array.isArray(bruto[tipo]) ? bruto[tipo] : []){
       if (typeof x?.id !== "string" || typeof x.nombre !== "string") continue;
       const y = { id:x.id, nombre:x.nombre, quitado:!!x.quitado };
-      if (tipo === "lugares") y.color = /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : COLORES[0];
+      if (tipo === "lugares" || tipo === "permisos") y.color = /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : COLORES[0];
       d[tipo].push(y);
     }
-  for (const [fecha, huecos] of Object.entries(bruto.clases)){
+  for (const [fecha, huecos] of Object.entries(bruto.clases || {})){
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !huecos) continue;
     for (const [id, c] of Object.entries(huecos)){
       if (!/^[mt]\d{1,2}$/.test(id) || !c) continue;
@@ -340,7 +354,10 @@ function limpiar(bruto){
           if (!x) d.salidas.push(x = { id:"s-" + e.recogida, nombre, quitado:false });
           e.salida ||= x.id; e.recogida = null;
         }
-      } else e.sitio = e.salida = null;
+        e.tipoEx = TIPOS_EXAMEN.some(([k]) => k === c.tipoEx) ? c.tipoEx : null;
+        e.mas = (Array.isArray(c.mas) ? c.mas : []).filter((a,i,lista) => a !== e.alumno && lista.indexOf(a) === i && d.alumnos.some(x => x.id === a));
+        if (!e.alumno && e.mas.length) e.alumno = e.mas.shift();
+      } else { e.sitio = e.salida = e.llegada = e.tipoEx = null; e.mas = []; }
       (d.clases[fecha] ??= {})[id] = e;
     }
   }
@@ -350,6 +367,12 @@ function limpiar(bruto){
     const quitados = (Array.isArray(x.quitados) ? x.quitados : []).filter(id => /^[mt]\d{1,2}$/.test(id));
     d.dias[fecha] = { extra, quitados };
   }
+  return d;
+}
+function limpiar(bruto){
+  if (bruto?.version !== 2 || typeof bruto.clases !== "object" || !bruto.clases) throw new Error("formato");
+  const d = { version:2, ...limpiarSeccion(bruto), otros:limpiarSeccion(bruto.otros && typeof bruto.otros === "object" ? bruto.otros : {}) };
+  d.ultimaCopia = typeof bruto.ultimaCopia === "string" ? bruto.ultimaCopia : null;
   return d;
 }
 
@@ -398,7 +421,12 @@ let vista = "semana";
 let fecha = laborable(new Date());
 let sel = null;                    // hueco elegido: {f, id}
 
-const D = () => borrador || datos;
+const PESTANA = CLAVE + "-pestana";
+let pestana = leer(PESTANA) === '"otros"' ? "otros" : "agenda";
+const D = () => (borrador || datos)[pestana === "otros" ? "otros" : "_"] || (borrador || datos);   /* datos del calendario que se ve */
+const B = () => pestana === "otros" ? borrador.otros : borrador;      /* igual, pero del borrador */
+const DD = () => pestana === "otros" ? datos.otros : datos;           /* igual, pero de lo ya guardado */
+const nombresDe = e => alumnosDe(e).map(a => nombreDe("alumnos",a)).filter(Boolean).join(", ");
 const horaBase = (f,id) => D().dias[f]?.extra?.[id] || D().horas[id[0]][+id.slice(1)] || D().horas[id[0]].at(-1);
 const clase = (f,id) => D().clases[f]?.[id];
 /* Huecos de un día: los habituales, más los añadidos, menos los quitados. Lo apuntado siempre sale. */
@@ -412,8 +440,8 @@ function huecos(f,t){
 }
 const buscar = (tipo,id) => D()[tipo].find(x => x.id === id);
 const nombreDe = (tipo,id) => buscar(tipo,id)?.nombre || "";
-const total = d => Object.values(d.clases).reduce((s,h) => s + Object.values(h).filter(conContenido).length, 0);
-const colorDe = e => e?.examen ? D().colorExamen : buscar("lugares", e?.lugar)?.color || SIN_LUGAR;
+const total = d => [d, d.otros].reduce((n,x) => n + Object.values(x.clases).reduce((s,h) => s + Object.values(h).filter(conContenido).length, 0), 0);
+const colorDe = e => e?.examen ? D().colorExamen : buscar("permisos", e?.permiso)?.color || buscar("lugares", e?.lugar)?.color || SIN_LUGAR;
 const persistir = () => escribir(BORRADOR, borrador);
 
 const guardarActual = () => borrador ? persistir() : escribir(CLAVE, datos);
@@ -421,10 +449,10 @@ const guardarActual = () => borrador ? persistir() : escribir(CLAVE, datos);
 /* Cambia un hueco. Si cambia la clase, se quita el OK del alumno. */
 function cambiar({f,id}, hacer){
   const todo = D();
-  const e = clase(f,id) ? {...clase(f,id)} : { hora:horaBase(f,id), alumno:null, lugar:null, recogida:null, salida:null, ok:false, notas:"", examen:false, sitio:null };
-  const antes = JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida]), teniaOk = e.ok;
+  const e = clase(f,id) ? {...clase(f,id)} : { hora:horaBase(f,id), alumno:null, lugar:null, recogida:null, permiso:null, salida:null, llegada:null, mas:[], ok:false, notas:"", examen:false, tipoEx:null, sitio:null };
+  const antes = JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida,e.permiso]), teniaOk = e.ok;
   hacer(e);
-  if (teniaOk && !e.examen && JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida]) !== antes){
+  if (teniaOk && !e.examen && JSON.stringify([e.hora,e.alumno,e.lugar,e.recogida,e.permiso]) !== antes){
     e.ok = false; brindis("La clase ha cambiado: falta que el alumno dé el OK otra vez");
   }
   if (!e.alumno || e.examen) e.ok = false;
@@ -445,6 +473,8 @@ function pintarCabecera(){
   $("#guardar").hidden = $("#cancelar").hidden = !editando;
   $("#titulo").textContent = titulo();
   document.querySelectorAll("#vistas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
+  document.querySelectorAll("#pestanas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.pestana === pestana));
+  document.body.classList.toggle("otros", pestana === "otros");
 }
 function titulo(){
   if (vista === "mes") return `${may(MESES[fecha.getMonth()])} ${fecha.getFullYear()}`;
@@ -464,7 +494,7 @@ function pintarBarra(){
   const partes = [];
   if (vista === "mes"){
     const claves = [["Mañana","var(--manana)"], ["Tarde","var(--tarde)"],
-      ...D().lugares.filter(l => !l.quitado).map(l => [l.nombre, l.color]), ["Examen", D().colorExamen]];
+      ...D().lugares.filter(l => !l.quitado).map(l => [l.nombre, l.color]), ...D().permisos.filter(l => !l.quitado).map(l => [l.nombre, l.color]), ["Examen", D().colorExamen]];
     partes.push(...claves.map(([n,c]) => el("span",{class:"clave"}, el("i",{style:`--c:${c}`}), n)));
     partes.push(el("span",{style:"margin-left:auto"}));
   } else partes.push(el("span",{class:"texto-barra"}, "Toca un hueco para rellenarlo"));
@@ -499,7 +529,7 @@ function pintarMes(){
         const e = clase(k,id);
         if (!conContenido(e)) return el("span",{class:"nom"});
         const color = colorDe(e);
-        const nombre = nombreDe("alumnos",e.alumno) || nombreDe("lugares",e.lugar) || nombreDe("recogidas",e.recogida) || (e.examen ? "Examen" : e.notas);
+        const nombre = nombresDe(e) || nombreDe("lugares",e.lugar) || nombreDe("permisos",e.permiso) || nombreDe("recogidas",e.recogida) || (e.examen ? "Examen" : e.notas);
         return el("span",{class:"nom on", style:`--c:${color};--t:${letra(color)}`}, nombre);
       })));
       rejilla.append(el("button",{class:"dia" + (esHoy(dia) ? " hoy" : ""), click:() => ir("dia",dia), "aria-label":`${dia.getDate()} de ${MESES[dia.getMonth()]}, ${nClases(lista.length)}`},
@@ -526,24 +556,26 @@ function botonTick(f, id, e){
 function celda(dia, id){
   const f = clave(dia), e = clase(f,id), lleno = conContenido(e), hora = e?.hora || horaBase(f,id);
   const color = lleno ? colorDe(e) : null;
-  const examen = lleno && !!e.examen;
+  const examen = lleno && !!e.examen, otros = pestana === "otros";
   const dato = (tipo,campo) => lleno ? nombreDe(tipo, e[campo]) : "";
-  const alumno = dato("alumnos","alumno"), lugar = dato("lugares","lugar"), recogida = dato("recogidas","recogida");
-  const salida = dato("salidas","salida"), zona = dato("examenes","sitio");
+  const alumno = lleno ? nombresDe(e) : "", varios = alumnosDe(e).length > 1;
+  const lugar = dato("lugares","lugar"), recogida = dato("recogidas","recogida"), permiso = dato("permisos","permiso");
+  const salida = dato("salidas","salida"), zona = dato("examenes","sitio"), llegada = dato("llegadas","llegada");
+  const etiqueta = examen ? (TIPOS_EXAMEN.find(([k]) => k === e.tipoEx)?.[1] || "Examen") : "";
   const tocar = () => {
     if (!borrador) return brindis("Para cambiar algo, pulsa «Editar»");
     abrirFicha({f,id});
   };
   const linea = (rotulo, v) => v ? el("span",{class:"r"}, rotulo + ": " + v) : null;
-  const texto = [el("span",{class:"h"}, examen ? hora + " · Examen" : hora)];
+  const texto = [el("span",{class:"h"}, examen ? `${hora} · ${etiqueta}` : hora)];
   if (lleno) texto.push(
-    el("span",{class:"fila-nombre"}, el("b",{}, alumno || (examen ? "Examen" : "Sin alumno")), e.alumno && !examen ? botonTick(f,id,e) : null),
-    examen ? linea("Salida", salida) : linea("Práctica", lugar),
-    examen ? linea("Zona", zona) : linea("Recogida", recogida),
+    el("span",{class:"fila-nombre"}, el("b",{class: varios ? "varios" : null}, alumno || (examen ? etiqueta : "Sin alumno")), e.alumno && !examen ? botonTick(f,id,e) : null),
+    ...(examen ? [linea("Salida",salida), linea("Zona",zona), linea("Llegada",llegada), otros ? linea("Permiso",permiso) : null]
+               : [linea("Práctica",lugar), otros ? linea("Permiso",permiso) : linea("Recogida",recogida)]),
     e.notas ? el("span",{class:"r"}, e.notas) : null);
   else texto.push(el("span",{class:"ayuda"}, "Libre"));
   const caja = el("div",{class:"celda " + (lleno ? "on" : "libre"), style: lleno ? `--c:${color};--t:${letra(color)}` : null},
-    el("button",{class:"toque", click:tocar, "aria-label":`${diaSemana(dia)} ${dia.getDate()}, ${hora}, ${lleno ? [examen && "examen",alumno,lugar,recogida,salida,zona].filter(Boolean).join(", ") : "libre"}`}),
+    el("button",{class:"toque", click:tocar, "aria-label":`${diaSemana(dia)} ${dia.getDate()}, ${hora}, ${lleno ? [examen && "examen " + etiqueta,alumno,lugar,permiso,recogida,salida,zona,llegada].filter(Boolean).join(", ") : "libre"}`}),
     el("div",{class:"texto"}, ...texto));
   if (borrador) caja.append(el("button",{class:"quitar-hueco", "aria-label":`Quitar el hueco de las ${hora}`, click:() => quitarHueco({f,id})}, "×"));
   return caja;
@@ -569,13 +601,13 @@ function pintarDia(){
 }
 
 /* ---------- Añadir y quitar huecos de un día ---------- */
-const delDia = f => borrador.dias[f] ??= { extra:{}, quitados:[] };
+const delDia = f => B().dias[f] ??= { extra:{}, quitados:[] };
 function anadirHueco(f,t){
   const dia = delDia(f), visibles = huecos(f,t);
-  const quitado = dia.quitados.filter(id => id[0] === t && +id.slice(1) < borrador.horas[t].length).sort()[0];
+  const quitado = dia.quitados.filter(id => id[0] === t && +id.slice(1) < B().horas[t].length).sort()[0];
   if (quitado) dia.quitados = dia.quitados.filter(id => id !== quitado);
   else {
-    let n = borrador.horas[t].length;
+    let n = B().horas[t].length;
     while (visibles.includes(t+n)) n++;
     const ultima = visibles.length ? Math.max(...visibles.map(id => +(clase(f,id)?.hora || horaBase(f,id)).slice(0,2))) : (t === "m" ? 7 : 14);
     dia.quitados = dia.quitados.filter(id => id !== t+n);
@@ -591,9 +623,9 @@ async function quitarHueco({f,id}){
   }
   const dia = delDia(f);
   delete dia.extra[id];
-  if (+id.slice(1) < borrador.horas[id[0]].length && !dia.quitados.includes(id)) dia.quitados.push(id);
-  delete borrador.clases[f]?.[id];
-  if (borrador.clases[f] && !Object.keys(borrador.clases[f]).length) delete borrador.clases[f];
+  if (+id.slice(1) < B().horas[id[0]].length && !dia.quitados.includes(id)) dia.quitados.push(id);
+  delete B().clases[f]?.[id];
+  if (B().clases[f] && !Object.keys(B().clases[f]).length) delete B().clases[f];
   persistir(); pintarCalendario();
 }
 
@@ -610,9 +642,9 @@ function conIcono(cual, props, texto){
 }
 /* ---------- Ficha a pantalla completa para rellenar un hueco ---------- */
 const ficha = $("#ficha");
-let tipoFicha = "practica";        // o "examen"
+
 function abrirFicha(hueco){
-  sel = hueco; tipoFicha = clase(hueco.f,hueco.id)?.examen ? "examen" : "practica";
+  sel = hueco;
   pintarFicha(); ficha.showModal(); document.activeElement?.blur();
   ficha.querySelectorAll(".lista").forEach(l => l.scrollTop = 0);
 }
@@ -623,7 +655,7 @@ function pintarFicha(){
   if (!sel || !borrador) return;
   const posicion = {};
   ficha.querySelectorAll(".lista").forEach(l => posicion[l.dataset.tipo] = l.scrollTop);
-  const e = clase(sel.f,sel.id), d = new Date(sel.f + "T12:00"), examen = tipoFicha === "examen";
+  const e = clase(sel.f,sel.id), d = new Date(sel.f + "T12:00"), examen = !!e?.examen, otros = pestana === "otros";
   const hora = el("input",{type:"time", value:e?.hora || horaBase(sel.f,sel.id), "aria-label":"Hora"});
   hora.addEventListener("change", () => { if (hora.value){ cambiar(sel, c => c.hora = hora.value); pintarCalendario(); } });
   const nota = el("input",{type:"text", value:e?.notas || "", autocomplete:"off", placeholder:"Nota", "aria-label":"Nota"});
@@ -631,60 +663,70 @@ function pintarFicha(){
   vaciar.disabled = !conContenido(e);
   nota.addEventListener("input", () => { cambiar(sel, c => c.notas = nota.value); vaciar.disabled = !conContenido(clase(sel.f,sel.id)); });
 
-  const columnas = (examen ? ["alumnos","salidas","examenes"] : ["alumnos","lugares","recogidas"]).map(tipo => {
+  const tipos = examen ? ["alumnos", ...(otros ? ["permisos"] : []), "salidas", "examenes", "llegadas"]
+                       : ["alumnos", "lugares", otros ? "permisos" : "recogidas"];
+  const columnas = tipos.map(tipo => {
     const lista = LISTAS.find(l => l.tipo === tipo), {campo} = lista;
-    let items = D()[tipo].filter(x => !x.quitado || e?.[campo] === x.id);
+    const marcado = x => tipo === "alumnos" ? alumnosDe(e).includes(x.id) : e?.[campo] === x.id;
+    let items = D()[tipo].filter(x => !x.quitado || marcado(x));
     if (tipo !== "alumnos") items = items.sort((a,b) => a.nombre.localeCompare(b.nombre,"es"));
     const tarjetas = items.map(x => {
-      const puesta = e?.[campo] === x.id;
-      return el("div",{class:"tarjeta" + (puesta ? " puesta" : ""), "data-id":x.id, style: tipo === "lugares" ? `--c:${x.color};--t:${letra(x.color)}` : null},
+      const puesta = marcado(x);
+      return el("div",{class:"tarjeta" + (puesta ? " puesta" : ""), "data-id":x.id, style: x.color ? `--c:${x.color};--t:${letra(x.color)}` : null},
         el("button",{class:"principal", "aria-pressed":String(puesta), click:() => elegir(lista, x)}, x.nombre),
         conIcono("lapiz", {class:"icono", "aria-label":`Cambiar o eliminar ${x.nombre}`, click:() => abrirElemento(lista, x)}));
     });
-    const deExamen = examen && tipo !== "alumnos";
+    const deExamen = examen && ["salidas","examenes","llegadas"].includes(tipo);
     const caja = el("div",{class:"lista", "data-tipo":tipo}, ...(tarjetas.length ? tarjetas : [el("p",{class:"ayuda"}, "Todavía no hay ninguno.")]));
     if (tipo === "alumnos") ordenar(caja);
     return el("section",{class:`seccion ${tipo}${deExamen ? " ex" : ""}`, style: deExamen ? `--ex:${D().colorExamen};--ex-t:${letra(D().colorExamen)}` : null},
       el("h3",{class:"cab-sec"}, el("span",{}, lista.titulo),
         tipo === "examenes" ? conIcono("lapiz", {class:"color-titulo", "aria-label":"Cambiar el color de los exámenes", click:abrirColorExamen}) : null),
-      tipo === "alumnos" && items.length > 1 ? el("p",{class:"pista"}, "Mantén pulsado un nombre para moverlo.") : null,
+      tipo === "alumnos" && items.length > 1 ? el("p",{class:"pista"}, (examen ? "Toca varios para ponerlos todos. " : "") + "Mantén pulsado un nombre para moverlo.") : null,
       caja,
       el("button",{class:"anadir", click:() => abrirElemento(lista, null)}, "+ " + lista.boton));
   });
 
-  const boton = (tipo, texto) => el("button",{"aria-pressed":String(tipoFicha === tipo), click:() => cambiarTipo(tipo)}, texto);
+  const opciones = otros ? [["practica","Práctica"], ...TIPOS_EXAMEN] : [["practica","Práctica"], ["examen","Examen"]];
+  const activo = k => k === "practica" ? !examen : otros ? e?.tipoEx === k : examen;
   ficha.replaceChildren(
     el("div",{class:"f-cab"},
-      el("h2",{id:"fichaTitulo"}, `${may(diaSemana(d))} ${d.getDate()} de ${MESES[d.getMonth()]}, ${sel.id[0] === "m" ? "mañana" : "tarde"}`), hora,
-      el("div",{class:"tipo"}, boton("practica","Práctica"), boton("examen","Examen")),
+      el("h2",{id:"fichaTitulo"}, `${may(diaSemana(d))} ${d.getDate()} de ${MESES[d.getMonth()]}, ${sel.id[0] === "m" ? "mañana" : "tarde"}${otros ? " · Otros permisos" : ""}`), hora,
+      el("div",{class:"tipo"}, ...opciones.map(([k,t]) => el("button",{"aria-pressed":String(activo(k)), click:() => cambiarTipo(k)}, t))),
       el("button",{class:"btn", click:() => ficha.close()}, "✓ Hecho")),
-    el("div",{class:"f-cuerpo"}, ...columnas),
+    el("div",{class:"f-cuerpo", style:`--n:${tipos.length}`, "data-n":String(tipos.length)}, ...columnas),
     el("div",{class:"f-pie"}, nota, vaciar));
   ficha.querySelectorAll(".lista").forEach(l => l.scrollTop = posicion[l.dataset.tipo] || 0);
 }
 
-function cambiarTipo(tipo){
-  if (tipo === tipoFicha) return;
-  tipoFicha = tipo;
+function cambiarTipo(k){
+  const ex = k !== "practica";
   cambiar(sel, c => {
-    c.examen = tipo === "examen";
-    if (c.examen) c.lugar = c.recogida = null; else c.sitio = c.salida = null;
+    c.examen = ex; c.tipoEx = ex && pestana === "otros" ? k : null;
+    if (ex) c.lugar = c.recogida = null; else c.sitio = c.salida = c.llegada = null, c.mas = [];
   });
   refrescar();
 }
 
-/* Pone o quita algo en el hueco abierto */
-function elegir({campo}, x){
-  const quitar = clase(sel.f,sel.id)?.[campo] === x.id;
-  cambiar(sel, c => c[campo] = quitar ? null : x.id);
+/* Pone o quita algo en el hueco abierto. En un examen se pueden marcar varios alumnos. */
+function elegir({campo,tipo}, x){
+  const e = clase(sel.f,sel.id);
+  if (tipo === "alumnos" && e?.examen){
+    const lista = alumnosDe(e), i = lista.indexOf(x.id);
+    if (i < 0) lista.push(x.id); else lista.splice(i,1);
+    cambiar(sel, c => { c.alumno = lista[0] || null; c.mas = lista.slice(1); });
+  } else {
+    const quitar = e?.[campo] === x.id;
+    cambiar(sel, c => c[campo] = quitar ? null : x.id);
+  }
   refrescar();
 }
 async function vaciarHueco({f,id}){
   const e = clase(f,id);
   if (!conContenido(e)) return;
   if (!await preguntar(`¿Vaciar el hueco de las ${e.hora}? El hueco se queda libre.`, "Vaciar", {peligro:true})) return;
-  cambiar({f,id}, c => Object.assign(c, {alumno:null, lugar:null, recogida:null, salida:null, ok:false, notas:"", examen:false, sitio:null}));
-  tipoFicha = "practica"; refrescar();
+  cambiar({f,id}, c => Object.assign(c, {alumno:null, mas:[], lugar:null, recogida:null, permiso:null, salida:null, llegada:null, ok:false, notas:"", examen:false, tipoEx:null, sitio:null}));
+  refrescar();
 }
 
 /* Mantener pulsado un alumno para cambiarlo de sitio */
@@ -708,7 +750,7 @@ function ordenar(lista){
     pieza.classList.remove("arrastrando"); pieza = null;
     const orden = [...lista.querySelectorAll(".tarjeta")].map(t => t.dataset.id);
     const puesto = id => { const i = orden.indexOf(id); return i < 0 ? orden.length : i; };
-    borrador.alumnos.sort((a,b) => puesto(a.id) - puesto(b.id));
+    B().alumnos.sort((a,b) => puesto(a.id) - puesto(b.id));
     persistir();
     setTimeout(() => movido = false, 60);
   };
@@ -733,23 +775,23 @@ async function borrarTodo(){
   let fechas, que, cual;
   if (vista === "mes"){
     const prefijo = `${fecha.getFullYear()}-${dos(fecha.getMonth()+1)}-`;
-    fechas = Object.keys(borrador.clases).filter(k => k.startsWith(prefijo) && new Date(k + "T12:00").getDay() % 6);
+    fechas = Object.keys(B().clases).filter(k => k.startsWith(prefijo) && new Date(k + "T12:00").getDay() % 6);
     que = "todo el mes"; cual = `${MESES[fecha.getMonth()]} de ${fecha.getFullYear()}`;
   } else if (vista === "semana"){
     const ini = lunes(fecha);
-    fechas = [0,1,2,3,4].map(i => clave(sumar(ini,i))).filter(k => borrador.clases[k]);
+    fechas = [0,1,2,3,4].map(i => clave(sumar(ini,i))).filter(k => B().clases[k]);
     que = "toda la semana"; cual = `la semana del ${titulo()}`;
   } else {
-    fechas = [clave(fecha)].filter(k => borrador.clases[k]);
+    fechas = [clave(fecha)].filter(k => B().clases[k]);
     que = "todo el día"; cual = `el ${diaSemana(fecha)} ${fecha.getDate()} de ${MESES[fecha.getMonth()]}`;
   }
   if (!fechas.length) return brindis("Ahí no hay nada que borrar");
-  const n = fechas.reduce((s,k) => s + Object.values(borrador.clases[k]).filter(conContenido).length, 0);
+  const n = fechas.reduce((s,k) => s + Object.values(B().clases[k]).filter(conContenido).length, 0);
   const titular = "Borrar " + que;
   if (!await preguntar(`Se borrará ${cual}: ${nClases(n)}. ¿Quieres seguir?`, "Sí, seguir", {titulo:titular, peligro:true})) return;
   if (!await preguntar(`Segunda confirmación. Vas a borrar ${nClases(n)} de ${cual}. Tus listas de alumnos y lugares se conservan.`,
       `Borrar ${nClases(n)}`, {titulo:"¿Seguro del todo?", peligro:true, invertido:true})) return;
-  for (const k of fechas) delete borrador.clases[k];
+  for (const k of fechas) delete B().clases[k];
   sel = null; persistir(); pintar();
   brindis("Borrado. Pulsa Guardar para que sea definitivo.");
 }
@@ -778,28 +820,28 @@ function abrirElemento(lista, x){
   $("#zonaNombre").hidden = false;
   $("#elementoTitulo").textContent = x ? lista.uno : lista.nuevo;
   $("#elementoSi").textContent = x ? "Aceptar" : "Añadir";
-  $("#zonaColor").hidden = lista.tipo !== "lugares";
+  $("#zonaColor").hidden = lista.tipo !== "lugares" && lista.tipo !== "permisos";
   campoNombre.value = x?.nombre || "";
   $("#eliminarElemento").hidden = !x || x.quitado;
-  const usados = D().lugares.filter(l => !l.quitado).map(l => l.color);
+  const usados = (D()[lista.tipo === "permisos" ? "permisos" : "lugares"]).filter(l => !l.quitado).map(l => l.color);
   marcarColor(x?.color || COLORES.find(c => !usados.includes(c)) || COLORES[usados.length % COLORES.length]);
   elemento.showModal();
   campoNombre.focus();
 }
 function aceptarElemento(){
   if (!editado){
-    borrador.colorExamen = colorElegido;
+    B().colorExamen = colorElegido;
     persistir(); elemento.close(); refrescar();
     return;
   }
   const {lista,x} = editado, nombre = campoNombre.value.trim();
   if (!nombre) return brindis("Escribe un nombre");
-  const igual = borrador[lista.tipo].find(y => y !== x && y.nombre.toLowerCase() === nombre.toLowerCase());
+  const igual = B()[lista.tipo].find(y => y !== x && y.nombre.toLowerCase() === nombre.toLowerCase());
   if (igual && (x || !igual.quitado)) return brindis(`«${nombre}» ya está en la lista`);
   const destino = x || igual || { id:nuevoId(), quitado:false };
   destino.nombre = nombre;
-  if (lista.tipo === "lugares") destino.color = colorElegido;
-  if (!x){ destino.quitado = false; if (!igual) borrador[lista.tipo].push(destino); }
+  if (lista.tipo === "lugares" || lista.tipo === "permisos") destino.color = colorElegido;
+  if (!x){ destino.quitado = false; if (!igual) B()[lista.tipo].push(destino); }
   persistir(); elemento.close(); refrescar();
 }
 $("#elementoSi").addEventListener("click", aceptarElemento);
@@ -819,9 +861,11 @@ function salirDeEdicion(){
   pintar();
 }
 $("#guardar").addEventListener("click", () => {
-  const clases = Object.values(borrador.clases).flatMap(Object.values);
-  for (const {tipo,campo} of LISTAS)
-    borrador[tipo] = borrador[tipo].filter(x => !x.quitado || clases.some(c => c[campo] === x.id));
+  for (const sec of [borrador, borrador.otros]){
+    const clases = Object.values(sec.clases).flatMap(Object.values);
+    for (const {tipo,campo} of LISTAS)
+      sec[tipo] = sec[tipo].filter(x => !x.quitado || clases.some(c => c[campo] === x.id || (campo === "alumno" && c.mas?.includes(x.id))));
+  }
   if (!escribir(CLAVE, borrador) && !sinAlmacen) return;
   datos = borrador; salirDeEdicion(); brindis("Guardado");
 });
@@ -835,12 +879,13 @@ $("#cancelar").addEventListener("click", async () => {
 const ajustes = $("#ajustes");
 function pintarAjustes(){
   for (const [t,sitio] of [["m","#horasM"],["t","#horasT"]]){
-    $(sitio).replaceChildren(...datos.horas[t].map((v,i) => {
+    $(sitio).replaceChildren(...DD().horas[t].map((v,i) => {
       const campo = el("input",{type:"time", value:v});
-      campo.addEventListener("change", () => { if (campo.value){ datos.horas[t][i] = campo.value; escribir(CLAVE, datos); pintarCalendario(); } });
+      campo.addEventListener("change", () => { if (campo.value){ DD().horas[t][i] = campo.value; escribir(CLAVE, datos); pintarCalendario(); } });
       return el("label",{}, `Hueco ${i+1}`, campo);
     }));
   }
+  $("#ajustesDe").textContent = pestana === "otros" ? "Las horas de abajo son las de la pestaña «Otros permisos»." : "Las horas de abajo son las de la pestaña «Agenda».";
   const u = datos.ultimaCopia && new Date(datos.ultimaCopia);
   $("#ultima").textContent = u ? `Última copia: ${u.getDate()} de ${MESES[u.getMonth()]} de ${u.getFullYear()}.` : "Todavía no has guardado ninguna copia.";
 }
@@ -891,6 +936,12 @@ $("#antes").addEventListener("click", () => mover(-1));
 $("#despues").addEventListener("click", () => mover(1));
 $("#hoy").addEventListener("click", () => ir(vista, sumar(new Date(),0)));
 document.querySelectorAll("#vistas button").forEach(b => b.addEventListener("click", () => ir(b.dataset.vista, fecha)));
+document.querySelectorAll("#pestanas button").forEach(b => b.addEventListener("click", () => {
+  if (pestana === b.dataset.pestana) return;
+  pestana = b.dataset.pestana; sel = null;
+  try { localStorage.setItem(PESTANA, JSON.stringify(pestana)); } catch {}
+  pintar(); $("#vista").scrollTop = 0;
+}));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !borrador) pintar(); });
 
 /* ---------- Instalación y uso sin internet ---------- */
